@@ -113,6 +113,9 @@ insight, so push further:
 - **Charts use the same semantic colours.** A category has one colour in its chart, chips and
   headings. Take chart mechanics (scales, ticks, labels) from `dataviz`, not its palette; if it
   has a palette/contrast check, run it on your own colours and adjust any that fail.
+- Data tables default to the interactive pattern in `references/standalone.md` ("Data tables"):
+  the table scrolls in its own box with a sticky header, one clicked row is highlighted, and long
+  free-text cells are clamped with click-to-expand on that cell only.
 - Still: no decoration without meaning, and both light and dark themes designed.
 
 ## 5. Writing

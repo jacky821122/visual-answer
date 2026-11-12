@@ -60,6 +60,24 @@ padding and element order. Let content set heights; size grids so every row ends
 Clipped text is a defect: long strings wrap or scroll in their own box. Interactive things look
 clickable and have a visible `:focus-visible` state.
 
+**Data tables** (the default for any run/item table; verified on a phone and a 1440px desktop):
+- Wrapper `.tw{overflow:auto; max-height:75vh}` with a sticky header
+  (`thead th{position:sticky; top:0; z-index:1; background:<card token>}`), so both scrollbars stay
+  on screen. At `min-width:1100px` let it break out of the reading column:
+  `.tw{width:min(1240px,94vw); position:relative; left:50%; transform:translateX(-50%)}`; give the
+  table `width:100%` and a `min-width` that fits the columns, and check `scrollWidth == clientWidth`
+  at 1440px.
+- Rows: hover gives a 1px accent outline (`outline-offset:-2px`) and a faint tint; clicking any cell
+  highlights the row (2px outline, stronger tint). One highlighted row at a time; clicking it again
+  clears it. No pointer cursor on ordinary cells, and a click while text is selected does nothing,
+  so the reader can still copy.
+- A long free-text column (reason, notes) is clamped to 2 lines (`-webkit-line-clamp:2`,
+  `overflow-wrap:anywhere`, a `min-width`/`max-width` in em) with a small "▸ 展開／▾ 收合" hint shown
+  only when the text overflows. Only a click on that cell (or Enter/Space when it has focus,
+  `tabindex=0`) expands it; expansion is per row and independent of the highlight.
+- Do the wrapping in one small inline script at the end of `<body>` that walks `tbody tr`, so rows
+  added later as plain `<td>` text get the same behaviour without extra markup.
+
 **Structure means something.** Numbers like 01/02/03, eyebrows and dividers only when they encode
 real order or grouping. Reserve a row of big-stat tiles for pages whose answer is those numbers.
 
