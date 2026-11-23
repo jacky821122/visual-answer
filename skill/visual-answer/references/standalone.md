@@ -46,7 +46,7 @@ instead of inverting the light set.
 
 **Type.** Pick a display face from the subject's world and use it sparingly (title, key numbers,
 section heads); body stays a calm, legible face. Fix a scale of 4–5 steps (e.g. 0.85 / 1 / 1.25 /
-1.6 / 2.4rem) and never invent sizes in between. Body line-height ~1.6, measure ~65ch;
+1.6 / 2.4rem) and never invent sizes in between. Body line-height ~1.6. Cap the measure at ~65ch only for Latin-script body text; for Chinese, Japanese or Korean text set no `ch` limit and let the reading column set the width (`ch` is the width of "0", so 65ch is about 35 CJK characters and breaks lines at two thirds of the column);
 headings get `text-wrap: balance`; small uppercase labels get ~0.06em tracking. Digits that line
 up in tables or stats use `font-variant-numeric: tabular-nums`. Always give a fallback stack.
 
