@@ -116,6 +116,8 @@ insight, so push further:
 - Data tables default to the interactive pattern in `references/standalone.md` ("Data tables"):
   the table scrolls in its own box with a sticky header, one clicked row is highlighted, and long
   free-text cells are clamped with click-to-expand on that cell only.
+  A table of fixed length (set by the subject, not growing over time) is shown whole instead of
+  in a scroll box.
 - Still: no decoration without meaning, and both light and dark themes designed.
 
 ## 5. Writing

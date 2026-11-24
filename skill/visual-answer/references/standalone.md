@@ -67,6 +67,10 @@ clickable and have a visible `:focus-visible` state.
   `.tw{width:min(1240px,94vw); position:relative; left:50%; transform:translateX(-50%)}`; give the
   table `width:100%` and a `min-width` that fits the columns, and check `scrollWidth == clientWidth`
   at 1440px.
+- The scroll box is for tables that grow: a row per run, item or day, or one too wide for the
+  column. A table whose length is set by the subject (a fixed test sequence, the steps of one
+  flow) and that fits in a few screens is shown whole: no `max-height`, no inner vertical scroll,
+  a plain header. Keep `overflow-x:auto` at phone width only.
 - Rows: hover gives a 1px accent outline (`outline-offset:-2px`) and a faint tint; clicking any cell
   highlights the row (2px outline, stronger tint). One highlighted row at a time; clicking it again
   clears it. No pointer cursor on ordinary cells, and a click while text is selected does nothing,
