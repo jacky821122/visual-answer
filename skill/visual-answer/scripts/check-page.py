@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 # /// script
-# dependencies = ["playwright"]
+# dependencies = ["playwright==1.61.0"]
 # ///
 """Render a standalone page and report layout/theme problems as text.
 
@@ -12,21 +12,17 @@ not render, a dark theme that changes nothing, low-contrast text, and loads that
 break the standalone loading rules (allowed hosts, exact versions).
 --artifact: the page is an Artifact source file; the host renders its Mermaid,
 so unrendered Mermaid and standalone loading rules are not reported.
-Exit 0 = clean, 1 = issues found, 2 = Playwright not available.
-PLAYWRIGHT_CHROMIUM=<browser binary> uses that browser instead of Playwright's own build.
+Exit 0 = clean, 1 = issues found, 2 = could not check; the reason is printed.
+The first run downloads a browser for this skill (~110 MB). PLAYWRIGHT_CHROMIUM=<browser binary>
+uses that browser instead.
 """
 import argparse
-import os
 import pathlib
 import re
 import sys
 from urllib.parse import urlparse
 
-try:
-    from playwright.sync_api import sync_playwright
-except ImportError:
-    print("SKIP: Playwright not installed (pip install playwright && playwright install chromium)")
-    sys.exit(2)
+from pw_browser import Unavailable, cache_home, chromium
 
 VIEWPORTS = {"desktop": (1280, 900), "phone": (375, 800)}
 SCRIPT_HOSTS = {"cdn.jsdelivr.net", "cdnjs.cloudflare.com"}
@@ -110,8 +106,7 @@ def main():
         shots.mkdir(parents=True, exist_ok=True)
 
     found, colours = {}, {}  # message -> renders it appeared in
-    with sync_playwright() as p:
-        browser = p.chromium.launch(executable_path=os.environ.get("PLAYWRIGHT_CHROMIUM") or None)
+    with chromium(cache_home("visual-answer")) as browser:
         for scheme in ("light", "dark"):
             for name, (w, h) in VIEWPORTS.items():
                 tag = f"{name}/{scheme}"
@@ -146,7 +141,6 @@ def main():
                 if shots:
                     page.screenshot(path=str(shots / f"{name}-{scheme}.png"), full_page=True)
                 ctx.close()
-        browser.close()
 
     # The same issue usually repeats across renders; print it once with where it appeared.
     issues = [f"[{'all' if len(t) == 4 else ', '.join(t)}] {m}" for m, t in found.items()]
@@ -163,4 +157,8 @@ def main():
 
 
 if __name__ == "__main__":
-    sys.exit(main())
+    try:
+        sys.exit(main())
+    except Unavailable as e:
+        print(f"NOT CHECKED: {e}")
+        sys.exit(2)

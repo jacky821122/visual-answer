@@ -38,7 +38,10 @@ Arguments: `$ARGUMENTS`
    Content you're unsure about goes to a closing 「可能有興趣」 `<details>`, or becomes a one-line
    question in the terminal reply.
 6. **Build and deliver** — pick the delivery first:
-   - **Artifact** (the Artifact tool exists and the user didn't ask for a file): run its
+   - **Artifact** (any tool that publishes claude.ai artifacts exists, and the user didn't ask
+     for a file). Without the built-in Artifact tool, a claude-artifacts MCP server counts: call its
+     `guide` in place of `quickstart`, check with `check-page.py --artifact`, and publish with its
+     `publish_files`. With the built-in tool, run its
      `quickstart` first (`intent: "other"`) and use the design guidance it returns — it stands in
      for `artifact-design`, so don't load that skill as well. Always build a plain HTML page,
      even if quickstart offers a Docs or Slides type. Load `dataviz` only if there is a chart.

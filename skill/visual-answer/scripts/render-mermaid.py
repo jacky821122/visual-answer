@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 # /// script
-# dependencies = ["playwright"]
+# dependencies = ["playwright==1.61.0"]
 # ///
 """Pre-render a page's Mermaid diagrams into inline SVG, in place.
 
@@ -13,20 +13,16 @@ loader script is removed: the page then needs no JavaScript or network to show d
 (iOS file previews, offline viewing). Diagram colours and font come from the page
 itself (background, text, --accent or the heading colour) for each theme. On narrow screens a wide diagram scrolls
 sideways rather than shrinking its labels below ~12px.
-Exit 0 = done (or nothing to do), 1 = a diagram failed, 2 = Playwright not available.
-PLAYWRIGHT_CHROMIUM=<browser binary> uses that browser instead of Playwright's own build.
+Exit 0 = done (or nothing to do), 1 = a diagram failed, 2 = no browser; the reason is printed.
+The first run downloads a browser for this skill (~110 MB). PLAYWRIGHT_CHROMIUM=<browser binary>
+uses that browser instead.
 """
 import html
-import os
 import pathlib
 import re
 import sys
 
-try:
-    from playwright.sync_api import sync_playwright
-except ImportError:
-    print("SKIP: Playwright not installed — diagrams stay client-rendered")
-    sys.exit(2)
+from pw_browser import Unavailable, cache_home, chromium
 
 MERMAID = "https://cdn.jsdelivr.net/npm/mermaid@11.4.1/dist/mermaid.esm.min.mjs"
 PRE = re.compile(r'<pre class="mermaid"[^>]*>(.*?)</pre>', re.S)
@@ -105,8 +101,7 @@ def main():
         return 0
 
     out, pos, failed = [], 0, 0
-    with sync_playwright() as p:
-        browser = p.chromium.launch(executable_path=os.environ.get("PLAYWRIGHT_CHROMIUM") or None)
+    with chromium(cache_home("visual-answer")) as browser:
         palette = {}
         for scheme in ("light", "dark"):
             ctx = browser.new_context(color_scheme=scheme)
@@ -131,7 +126,6 @@ def main():
                        f'<div class="va-dark">{dark}</div>'
                        f'<script type="text/x-mermaid">{src}</script></figure>')
             pos = end
-        browser.close()
     out.append(text[pos:])
     result = "".join(out)
 
@@ -145,4 +139,8 @@ def main():
 
 
 if __name__ == "__main__":
-    sys.exit(main())
+    try:
+        sys.exit(main())
+    except Unavailable as e:
+        print(f"NOT RENDERED, diagrams stay client-rendered: {e}")
+        sys.exit(2)

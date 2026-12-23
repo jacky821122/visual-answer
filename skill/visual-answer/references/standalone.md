@@ -113,12 +113,13 @@ following the system):
 ```
 
 Then run `uv run ${CLAUDE_SKILL_DIR}/scripts/render-mermaid.py <file>` (`uv run` brings
-Playwright from the script header; use `python3` where uv is missing). It replaces each block
+the pinned Playwright, and the script downloads its own browser on first run, ~110 MB; where uv is
+missing, use `python3` with the version from the script header installed). It replaces each block
 with inline SVG (a light and a dark copy, switched by CSS, coloured from the page's body
 background, body text colour, `--accent` — or the first heading's colour — and body font), keeps
 the source inside the figure, and drops the loader — so diagrams show with no JavaScript or
 network, including iOS file previews. After editing a diagram's source, run it again. Exit 2 (no
-Playwright) leaves the loader in place: diagrams then render in a browser but not in previews or
+usable browser, reason printed) leaves the loader in place: diagrams then render in a browser but not in previews or
 offline, so keep node labels short and readable as plain text.
 Prefer top-down layouts (`flowchart TD`): a wide left-to-right chart has to scroll sideways on a
 phone.
@@ -134,7 +135,10 @@ phone.
   errors, failed loads, unrendered Mermaid, an inert dark theme, low-contrast text and loads
   that break the rules above. Fix what it lists in one pass; don't loop on re-checks — whatever
   remains after that pass stays, mentioned in the reply only if it hurts reading. Exit 2 means
-  Playwright isn't installed — skip, and say so in one line.
+  the page was not checked, and the output says why (download blocked, system libraries missing).
+  Tell the user that reason and the fix it names, in one line. Never shorten it to "not installed",
+  and don't run `playwright install` yourself: the script keeps its own browser, apart from other
+  projects. `PLAYWRIGHT_CHROMIUM=<path>` points it at a specific browser.
 - Screenshots (`--shots <dir>`) only when the user asks or for evals; have a subagent look at
   them rather than reading images into the main conversation.
 - Size is reasonable (no large embedded data URIs without a reason).
