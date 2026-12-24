@@ -129,6 +129,8 @@ insight, so push further:
 - Each fact once; if a chart or table shows it, the prose interprets it instead of repeating it.
 - Plain, warm, direct Taiwan Traditional Chinese (or the user's language). Code, commands and
   product names stay as they are; give titles, products and places their common local names.
+- Insight comes from the content, not from strong words; headings and key numbers use the same
+  plain wording as the body.
 - Steps (only in procedures): one action each, condition first.
 - No 賦能、綜上所述、值得注意的是、進行優化.
 
