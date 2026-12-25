@@ -4,9 +4,10 @@ description: >-
   Turn an answer into a well-designed page — a claude.ai Artifact, or a standalone HTML file
   where Artifacts aren't available — instead of a long terminal reply:
   deep explanations, technical principles, long write-ups, data visualisation, ops diagnosis,
-  option comparisons, and recaps of what an agent just did. Use ONLY when the user explicitly
+  option comparisons, recaps of what an agent just did, and pages the user fills in to give
+  their decisions back. Use ONLY when the user explicitly
   asks for it: invokes /visual-answer, or says things like "做成頁面", "用 HTML 回答", "畫圖說明",
-  "視覺化", "做成 artifact 給我看", "給我 html 檔", "看不懂，畫出來", "make it a page", "visualize this",
+  "視覺化", "做成 artifact 給我看", "給我 html 檔", "看不懂，畫出來", "做成頁面讓我填", "做一頁給我審核", "make it a page", "visualize this",
   "recap what you did as a page". Never use it on your own initiative for a normal reply.
 argument-hint: "[topic or what to recap]"
 ---
@@ -62,6 +63,7 @@ Arguments: `$ARGUMENTS`
 | diagnose | Something broken or odd | `references/diagnose.md` |
 | compare | Choosing between options | `references/compare.md` |
 | report | Data, numbers, specs, inventories | `references/report.md` |
+| form | The reader must answer, choose or approve several things and send that back | `references/form.md` |
 
 ## 2. Content principles
 

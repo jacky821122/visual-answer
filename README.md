@@ -34,9 +34,10 @@ Use: `/visual-answer <topic>` or ask "做成頁面 / 畫圖說明 / recap 成頁
 ## Layout
 
 - `skill/visual-answer/SKILL.md` — workflow, layouts, component rules, writing & honesty rules
-- `skill/visual-answer/references/` — page types: explain, recap, diagnose, compare, report;
+- `skill/visual-answer/references/` — page types: explain, recap, diagnose, compare, report, form;
   `reader.md` (reader-profile template; your own copy lives in `reader.local.md`);
   `setup.md` (profile bootstrap); `standalone.md` (HTML-file delivery and design baseline)
+- `skill/visual-answer/assets/form.html` — working fill-in page the form type starts from
 
 Acceptance testing used blind re-creations of real pages; those cases contain private data and
 are not published.

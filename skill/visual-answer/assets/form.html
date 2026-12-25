@@ -1,0 +1,172 @@
+<!doctype html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>範例填寫頁</title>
+<style>
+/* Restyle for the subject: change the tokens and the look, keep the class names the script uses. */
+:root{color-scheme:light;--bg:#f5f7f8;--card:#fff;--ink:#18232b;--mut:#55646e;--line:#cbd5da;--accent:#0b6b74;--on-accent:#fff;--tint:#e0f0f1;
+  padding-block:env(safe-area-inset-top,0px) 0}
+@media (prefers-color-scheme:dark){:root:not([data-theme=light]){color-scheme:dark;--bg:#10181c;--card:#19242a;--ink:#e4ecef;--mut:#a0b0b8;--line:#3a4a52;--accent:#6fc9d1;--on-accent:#08282b;--tint:#1c3a3e}}
+:root[data-theme=dark]{color-scheme:dark;--bg:#10181c;--card:#19242a;--ink:#e4ecef;--mut:#a0b0b8;--line:#3a4a52;--accent:#6fc9d1;--on-accent:#08282b;--tint:#1c3a3e}
+*{box-sizing:border-box}[hidden]{display:none!important}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.6 system-ui,"PingFang TC","Noto Sans TC","Microsoft JhengHei",sans-serif}
+main{max-width:760px;margin:0 auto;padding:28px 16px 40px;display:grid;gap:20px}
+h1{font-size:1.7rem;line-height:1.3;margin:0;text-wrap:balance}
+p{margin:0}.why{color:var(--mut)}
+form{display:grid;gap:20px}
+.q{min-width:0;margin:0;border:1px solid var(--line);border-radius:10px;background:var(--card);padding:18px 16px;display:grid;gap:10px}
+.q legend{float:left;width:100%;padding:0;font-size:1.15rem;font-weight:700;line-height:1.4}
+.opt{display:flex;gap:12px;align-items:flex-start;min-height:48px;padding:11px 12px;border:1px solid var(--line);border-radius:8px;cursor:pointer}
+.opt:has(:checked){border-color:var(--accent);background:var(--tint);box-shadow:inset 0 0 0 1px var(--accent)}
+.opt input{flex:none;width:20px;height:20px;margin:3px 0 0;accent-color:var(--accent)}
+.opt span{min-width:0;overflow-wrap:anywhere}.opt small{display:block;color:var(--mut);font-size:.9rem}
+.rec{color:var(--accent);font-weight:700;font-size:.85rem;white-space:nowrap}
+.num{display:flex;gap:8px;align-items:center}
+.num input{width:7em;min-height:48px}
+.say{display:grid;gap:4px}.all{display:grid;gap:12px}.say>span{color:var(--mut);font-size:.9rem}
+/* 16px or more: iOS zooms the page when a smaller field gets focus. */
+textarea,input[type=number],input[type=text],select{font:inherit;font-size:16px;color:var(--ink);background:var(--bg);border:1px solid var(--line);border-radius:8px;padding:10px 12px}
+textarea{width:100%;min-height:52px;resize:vertical}
+#out{min-height:180px}
+button{font:inherit;font-weight:700;min-height:48px;padding:8px 18px;border-radius:8px;border:1px solid var(--accent);background:transparent;color:var(--accent);cursor:pointer}
+button:disabled{opacity:1;border-color:var(--line);color:var(--mut);cursor:default}
+button.main{background:var(--accent);color:var(--on-accent)}
+:focus-visible{outline:3px solid var(--accent);outline-offset:2px}
+.bar{position:sticky;bottom:0;background:var(--card);border-top:1px solid var(--line);padding:10px 16px calc(10px + env(safe-area-inset-bottom,0px))}
+.bar>div{max-width:728px;margin:0 auto;display:flex;gap:12px;align-items:center}
+.bar button{flex:none}
+#status{flex:1;min-width:0;font-size:.95rem}
+</style>
+</head>
+<body>
+<main>
+  <h1>範例：備份要怎麼排</h1>
+  <p>這裡放決定這些問題所需的重點，讓讀者不必回去翻對話。</p>
+
+  <button type="button" id="fill">全部照建議填</button>
+
+  <!-- data-form: a short slug, unique to this page. -->
+  <form data-form="sample-backup">
+    <!-- One fieldset per question. The script adds the free-text box to every .q; do not write it here. -->
+    <fieldset class="q">
+      <legend>多久備份一次？</legend>
+      <p class="why">每天最多損失一天的資料；每週省空間。</p>
+      <label class="opt"><input type="radio" name="q1" value="每天" data-rec><span>每天 <b class="rec">建議</b></span></label>
+      <label class="opt"><input type="radio" name="q1" value="每週"><span>每週</span></label>
+    </fieldset>
+    <fieldset class="q">
+      <legend>哪些要備份？（可複選）</legend>
+      <label class="opt"><input type="checkbox" name="q2" value="照片" data-rec><span>照片 <b class="rec">建議</b></span></label>
+      <label class="opt"><input type="checkbox" name="q2" value="設定檔" data-rec><span>設定檔 <b class="rec">建議</b></span></label>
+      <label class="opt"><input type="checkbox" name="q2" value="下載資料夾"><span>下載資料夾</span></label>
+    </fieldset>
+    <fieldset class="q">
+      <legend>保留幾份？</legend>
+      <label class="num"><input type="number" name="q3" min="1" inputmode="numeric" data-rec="7" data-unit=" 份" aria-label="保留份數"><span>份 <b class="rec">建議 7</b></span></label>
+    </fieldset>
+    <!-- A words-only question carries its suggestion as text; the script shows it above the box. -->
+    <fieldset class="q" data-rec="備份失敗時用手機通知我">
+      <legend>備份失敗時要怎麼處理？</legend>
+      <p class="why">沒有選項的題目，只留簡答欄。</p>
+    </fieldset>
+  </form>
+
+  <section class="all">
+    <h2 style="font-size:1.15rem;margin:0">要貼回的內容</h2>
+    <textarea id="out" readonly aria-label="要貼回的內容"></textarea>
+  </section>
+  <noscript><p><b>這個檢視器不執行程式，無法填寫。請改用瀏覽器開啟。</b></p></noscript>
+</main>
+<div class="bar"><div>
+  <span id="status" role="status"></span>
+  <button type="button" id="copy" class="main">複製答案</button>
+</div></div>
+
+<!-- FORM ENGINE: copy this script unchanged. It adds the free-text boxes, saves progress, builds the reply text and copies it. -->
+<script>
+(function(){
+  var $=function(i){return document.getElementById(i)},form=document.querySelector('form[data-form]'),KEY='va-form:'+form.dataset.form;
+  var squash=function(s){return s.replace(/\s+/g,' ').trim()};
+  form.addEventListener('submit',function(e){e.preventDefault()});
+  function addSay(box,label,hint){
+    var l=document.createElement('label'),s=document.createElement('span'),t=document.createElement('textarea');
+    l.className='say';s.textContent=label;t.rows=2;t.placeholder=hint;l.append(s,t);box.append(l);return t;
+  }
+  var qs=[].map.call(form.querySelectorAll('.q'),function(box){
+    var inputs=[].slice.call(box.querySelectorAll('input,select')),rec=box.dataset.rec||'',title=squash(box.querySelector('legend').textContent);
+    if(rec){var hint=document.createElement('p'),b=document.createElement('b');b.className='rec';b.textContent='建議 ';hint.append(b,rec);box.append(hint)}
+    if(!rec&&!inputs.some(function(i){return 'rec' in i.dataset}))console.error('No suggested answer for: '+title);
+    return {title:title,inputs:inputs,rec:rec,
+      // Saved answers are tied to the wording, so a reworded question starts empty instead of inheriting an old answer.
+      id:title+'|'+inputs.map(function(i){return i.value+(i.dataset.unit||'')}).join('|'),
+      say:addSay(box,'我想說的',inputs.length?'選項不夠精確就直接寫，不選也可以':'直接寫在這裡')};
+  });
+  var extraBox=document.createElement('div');extraBox.className='q';form.append(extraBox);
+  var extra=addSay(extraBox,'其他想說的','這一頁沒問到的事');
+  var pick=function(i){return i.type==='radio'||i.type==='checkbox'};
+  var chosen=function(q){return q.inputs.filter(function(i){return pick(i)?i.checked:i.value.trim()!==''})};
+  var answered=function(q){return chosen(q).length>0||q.say.value.trim()!==''};
+  var indent=function(s){return s.trim().replace(/\n/g,'\n      ')};
+  function two(n){return (n<10?'0':'')+n}
+  function text(){
+    var d=new Date(),L=['【'+document.title+'｜'+d.getFullYear()+'-'+two(d.getMonth()+1)+'-'+two(d.getDate())+' '+two(d.getHours())+':'+two(d.getMinutes())+'】已答 '+qs.filter(answered).length+'/'+qs.length];
+    qs.forEach(function(q,n){
+      L.push((n+1)+'. '+q.title);
+      var c=chosen(q);
+      if(c.length)L.push('   選：'+c.map(function(i){return pick(i)?i.value:(i.dataset.label?i.dataset.label+' ':'')+i.value+(i.dataset.unit||'')}).join('、'));
+      if(q.say.value.trim())L.push('   我說：'+indent(q.say.value));
+      if(!answered(q))L.push('   （未答）');
+    });
+    if(extra.value.trim())L.push('其他想說的：'+indent(extra.value));
+    return L.join('\n');
+  }
+  function state(){
+    var s={extra:extra.value,q:{}};
+    qs.forEach(function(q){s.q[q.id]={v:q.inputs.map(function(i){return pick(i)?i.checked:i.value}),say:q.say.value}});
+    return s;
+  }
+  function save(){try{localStorage.setItem(KEY,JSON.stringify(state()))}catch(e){}}
+  function apply(s){
+    if(!s||!s.q)return;
+    extra.value=s.extra||'';
+    qs.forEach(function(q){var a=s.q[q.id];if(!a)return;q.say.value=a.say;q.inputs.forEach(function(i,n){if(pick(i))i.checked=a.v[n];else i.value=a.v[n]})});
+  }
+  function draw(){
+    var left=qs.map(function(q,n){return answered(q)?0:n+1}).filter(Boolean);
+    $('status').textContent=left.length>4?'還有 '+left.length+' 題沒答':left.length?'還沒答：第 '+left.join('、')+' 題':'全部答完了';
+    $('out').value=text();
+    $('fill').disabled=!left.length;
+  }
+  function changed(){save();draw()}
+  // A second tap on a chosen radio clears it, so the reader can answer in words only.
+  var on={};
+  function track(){on={};qs.forEach(function(q){q.inputs.forEach(function(i){if(i.type==='radio'&&i.checked)on[i.name]=i})})}
+  form.addEventListener('click',function(e){
+    var i=e.target;if(i.type!=='radio')return;
+    if(on[i.name]===i)i.checked=false;
+    track();changed();
+  });
+  form.addEventListener('input',changed);
+  form.addEventListener('change',changed);
+  // Only questions with no choice and no words are filled; the reader's own answers stay.
+  $('fill').addEventListener('click',function(){
+    qs.forEach(function(q){if(answered(q))return;if(q.rec)q.say.value=q.rec;q.inputs.forEach(function(i){if(!('rec' in i.dataset))return;if(pick(i))i.checked=true;else i.value=i.dataset.rec})});
+    track();changed();
+  });
+  $('copy').addEventListener('click',function(){
+    draw();var o=$('out');
+    function manual(){o.focus();o.setSelectionRange(0,o.value.length);$('status').textContent='沒辦法自動複製。文字已選取，請長按或按 Ctrl+C 拷貝'}
+    try{navigator.clipboard.writeText(o.value).then(function(){$('status').textContent='已複製，回到對話貼上'},manual)}catch(e){manual()}
+  });
+  try{apply(JSON.parse(localStorage.getItem(KEY)||'null'))}catch(e){}
+  track();draw();
+  // In an Artifact, a republish reloads the page; hand the answers over so nothing typed is lost.
+  var hot=window.claude&&window.claude.hot;
+  if(hot&&hot.snapshot)hot.snapshot(state);
+  if(hot&&hot.ready)hot.ready(function(d){if(d&&d.q){apply(d);track();changed()}});
+})();
+</script>
+</body>
+</html>
