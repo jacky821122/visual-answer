@@ -15,6 +15,8 @@ what they decided.
   publishing or spending still needs their yes: group the clear cases into one question.
 - **Every question has your suggested answer**, with the reason in the line under the question. On a
   matter of taste, or a fact only they know, still give your best guess and say it is a guess.
+  Only a blind comparison goes without, because a suggestion would sway it: say so on the page
+  and hide the fill button.
 
 ## How the reader answers
 - **Every question has a free-text box, always visible** (「我想說的」). Options are your guesses, and
@@ -41,9 +43,8 @@ Start from `${CLAUDE_SKILL_DIR}/assets/form.html`, a working page:
    boxes, saves progress on the device and across a republish (so don't add the restore script the
    Artifact guidance offers), lists unanswered questions, and copies the answers
    (if copying is blocked, it selects the text instead).
-4. Restyle through the tokens to suit the subject. The page keeps one calm accent and the
-   focal point is the questions, so SKILL.md section 4's semantic colour set and large key number
-   don't apply. Field text stays at 16px or more and tap targets at 48px.
+4. Restyle through the tokens to suit the subject. The questions are the highlight; keep one
+   calm accent. The template carries its own base CSS, so `build-page.py` isn't needed. Field text stays at 16px or more and tap targets at 48px.
 
 Needs more than this (amounts that must add up to 100, ranking)? Add a second script for the
 live check, and keep the answer in ordinary inputs so the copied text still includes it.
@@ -51,6 +52,16 @@ live check, and keep the answer in ordinary inputs so the copied text still incl
 Delivery: a form needs JavaScript, and file previews on iPhone run none. If the reader will
 use a phone, publish an Artifact; if only a file is possible, tell them to open it in a browser.
 In the terminal reply, give the link and say to paste the copied answers back.
+
+## A few decisions at the end of a page
+
+A page that explains something and then asks 「要我做哪幾項？」 should not make the reader type the
+answer. Close it with the choices (your suggestion marked), a box for their own words, and a button
+that copies a reply they can paste as it is. Take the `form`, the `#out` text, the `#copy` button, the
+`#status` line, the `#fill` button and the script from `assets/form.html`, restyled to the page;
+the sticky bar isn't needed. Where the choices also drive a picture or a total on the page, build
+that by hand and start it at your suggestion: the reader sees what is ticked, and nothing is
+agreed until they paste it. Keep the box for their own words there too.
 
 ## When the answers come back
 - The reader's own words win over the option they picked. If the two conflict, ask.

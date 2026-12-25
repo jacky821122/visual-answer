@@ -30,20 +30,26 @@ FIG = re.compile(r'<figure class="va-diagram">.*?<script type="text/x-mermaid">(
 LOADER = re.compile(r'<script type="module">[^<]*mermaid[^<]*</script>\s*', re.S)
 STYLE = ('<style id="va-diagram-style">.va-diagram{margin:1.5rem 0;overflow-x:auto}'
          '.va-diagram svg{height:auto}.va-diagram .va-dark{display:none}'
-         '@media (prefers-color-scheme: dark){.va-diagram .va-light{display:none}'
-         '.va-diagram .va-dark{display:block}}</style>')
+         '@media (prefers-color-scheme: dark){:root:not([data-theme=light]) .va-diagram .va-light{display:none}'
+         ':root:not([data-theme=light]) .va-diagram .va-dark{display:block}}'
+         ':root[data-theme=dark] .va-diagram .va-light{display:none}'
+         ':root[data-theme=dark] .va-diagram .va-dark{display:block}</style>')
 
 # Reads the page's own colours and font so diagrams look like part of the page rather
 # than Mermaid's stock lavender. Accent = --accent if defined, else the first heading colour.
 PALETTE = """
 () => {
-  const toRgb = c => { const m = (c || '').match(/[\\d.]+/g); return m ? m.slice(0, 3).map(Number) : null; };
+  const cv = document.createElement('canvas').getContext('2d', { willReadFrequently: true });
+  // Any CSS colour (oklch, color-mix, light-dark) to real sRGB, by painting one pixel.
+  const rgba = c => { cv.clearRect(0, 0, 1, 1); cv.fillStyle = '#000'; cv.fillStyle = c; cv.fillRect(0, 0, 1, 1);
+    const d = cv.getImageData(0, 0, 1, 1).data; return [d[0], d[1], d[2], d[3] / 255]; };
+  const toRgb = c => c ? rgba(c).slice(0, 3) : null;
   const probe = document.createElement('i');
   document.body.appendChild(probe);
   const resolve = c => { probe.style.color = ''; probe.style.color = c; return toRgb(getComputedStyle(probe).color); };
   const root = getComputedStyle(document.documentElement), body = getComputedStyle(document.body);
   let bg = toRgb(body.backgroundColor);
-  if (!bg || /rgba\\(.*, 0\\)/.test(body.backgroundColor)) bg = toRgb(root.backgroundColor) || [255, 255, 255];
+  if (rgba(body.backgroundColor)[3] < 0.5) bg = rgba(root.backgroundColor)[3] < 0.5 ? [255, 255, 255] : toRgb(root.backgroundColor);
   const fg = toRgb(body.color) || [0, 0, 0];
   const v = root.getPropertyValue('--accent').trim();
   const h = document.querySelector('h2, h1');
@@ -85,11 +91,12 @@ def legible(svg):
     return f'{head} style="{style}">{rest}'
 
 
-def main():
-    if len(sys.argv) != 2:
+def main(argv=None):
+    argv = sys.argv[1:] if argv is None else argv
+    if len(argv) != 1:
         print(__doc__)
         return 1
-    path = pathlib.Path(sys.argv[1]).resolve()
+    path = pathlib.Path(argv[0]).resolve()
     text = path.read_text(encoding="utf-8")
 
     # Sources in page order: fresh <pre> blocks and previously rendered figures.
@@ -97,7 +104,7 @@ def main():
     blocks += [(m.span(), m.group(1).strip()) for m in FIG.finditer(text)]
     blocks.sort()
     if not blocks:
-        print("nothing to do: no Mermaid blocks")
+        print("diagrams: none")
         return 0
 
     out, pos, failed = [], 0, 0

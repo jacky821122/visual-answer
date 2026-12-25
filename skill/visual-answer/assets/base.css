@@ -1,0 +1,29 @@
+/* Correctness only: no colours, fonts, components or layout. In a layer, so any page rule wins.
+   Write colours as light-dark(LIGHT, DARK); the three theme states then need no extra rules. */
+@layer base{
+*,::before,::after{box-sizing:border-box}
+:root{color-scheme:light dark;line-break:strict;text-autospace:normal;overflow-wrap:break-word;
+  -webkit-text-size-adjust:100%;text-size-adjust:100%;
+  padding-block:env(safe-area-inset-top,0px) env(safe-area-inset-bottom,0px)}
+:root[data-theme=light]{color-scheme:light}
+:root[data-theme=dark]{color-scheme:dark}
+body{margin:0;font-size:1rem;line-height:1.7}
+/* Chinese headings break after punctuation, not inside a word; a longer run still wraps. */
+h1,h2,h3,h4{line-height:1.3;text-wrap:balance;word-break:keep-all;overflow-wrap:anywhere}
+em,i,cite{font-style:normal}
+:is(em,i):lang(en){font-style:italic}
+img,video,svg{max-width:100%;height:auto}
+table{border-collapse:collapse;font-variant-numeric:tabular-nums}
+th{text-align:start}
+pre,.scroll{overflow-x:auto}
+code{overflow-wrap:break-word}
+summary{cursor:pointer}
+button,input,select,textarea{font:inherit;font-size:max(1rem,16px)}
+[hidden]{display:none!important}
+figure{margin:0}
+figure[data-chart] svg{display:block;overflow:visible}
+.va-m,.va-l{display:none}
+@media(min-width:600px){.va-s{display:none}.va-m{display:block}}
+@media(min-width:1000px){.va-m{display:none}.va-l{display:block}}
+@media(prefers-reduced-motion:reduce){*,::before,::after{animation:none!important;transition:none!important}}
+}
