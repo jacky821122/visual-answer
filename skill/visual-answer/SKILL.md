@@ -54,10 +54,9 @@ Request: `$ARGUMENTS`
 ## 3. Look
 
 Read one source of design guidance and follow it fully, for composition, picture, type, colour and
-interaction: the claude-artifacts `guide` (`pages` for the rules, `design` for the look; skip the
-short Design part inside `pages`), or the Artifact tool's
-`quickstart` (`intent: "other"`). Without either, the `frontend-design` skill; without that,
-`references/standalone.md`. This skill adds only:
+interaction. First that exists: the claude-artifacts `guide` tool (`pages` for the rules, `design` for
+the look; skip the short Design part inside `pages`); the Artifact tool's `quickstart` (`intent:
+"other"`); `references/design.md`, which ships with this skill. This skill adds only:
 
 - The look comes from this subject. Ready-made looks in the guidance are a starting point to
   adapt: unrelated topics shouldn't come out as the same page, and related ones may.

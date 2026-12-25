@@ -6,10 +6,10 @@
 <title>範例填寫頁</title>
 <style>
 /* Restyle for the subject: change the tokens and the look, keep the class names the script uses. */
-:root{color-scheme:light;--bg:#f5f7f8;--card:#fff;--ink:#18232b;--mut:#55646e;--line:#cbd5da;--accent:#0b6b74;--on-accent:#fff;--tint:#e0f0f1;
-  padding-block:env(safe-area-inset-top,0px) 0}
-@media (prefers-color-scheme:dark){:root:not([data-theme=light]){color-scheme:dark;--bg:#10181c;--card:#19242a;--ink:#e4ecef;--mut:#a0b0b8;--line:#3a4a52;--accent:#6fc9d1;--on-accent:#08282b;--tint:#1c3a3e}}
-:root[data-theme=dark]{color-scheme:dark;--bg:#10181c;--card:#19242a;--ink:#e4ecef;--mut:#a0b0b8;--line:#3a4a52;--accent:#6fc9d1;--on-accent:#08282b;--tint:#1c3a3e}
+:root{color-scheme:light dark;--bg:light-dark(#f5f7f8,#10181c);--card:light-dark(#fff,#19242a);--ink:light-dark(#18232b,#e4ecef);
+  --mut:light-dark(#55646e,#a0b0b8);--line:light-dark(#cbd5da,#3a4a52);--accent:light-dark(#0b6b74,#6fc9d1);
+  --on-accent:light-dark(#fff,#08282b);--tint:light-dark(#e0f0f1,#1c3a3e);padding-block:env(safe-area-inset-top,0px) 0}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
 *{box-sizing:border-box}[hidden]{display:none!important}
 body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.6 system-ui,"PingFang TC","Noto Sans TC","Microsoft JhengHei",sans-serif}
 main{max-width:760px;margin:0 auto;padding:28px 16px 40px;display:grid;gap:20px}

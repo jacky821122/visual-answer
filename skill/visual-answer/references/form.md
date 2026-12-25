@@ -44,7 +44,7 @@ Start from `${CLAUDE_SKILL_DIR}/assets/form.html`, a working page:
    Artifact guidance offers), lists unanswered questions, and copies the answers
    (if copying is blocked, it selects the text instead).
 4. Restyle through the tokens to suit the subject. The questions are the highlight; keep one
-   calm accent. The template carries its own base CSS, so `build-page.py` isn't needed. Field text stays at 16px or more and tap targets at 48px.
+   calm accent. A page that is only a form carries its own base CSS and skips `build-page.py`. Field text stays at 16px or more and tap targets at 48px.
 
 Needs more than this (amounts that must add up to 100, ranking)? Add a second script for the
 live check, and keep the answer in ordinary inputs so the copied text still includes it.
@@ -56,12 +56,15 @@ In the terminal reply, give the link and say to paste the copied answers back.
 ## A few decisions at the end of a page
 
 A page that explains something and then asks 「要我做哪幾項？」 should not make the reader type the
-answer. Close it with the choices (your suggestion marked), a box for their own words, and a button
-that copies a reply they can paste as it is. Take the `form`, the `#out` text, the `#copy` button, the
-`#status` line, the `#fill` button and the script from `assets/form.html`, restyled to the page;
-the sticky bar isn't needed. Where the choices also drive a picture or a total on the page, build
-that by hand and start it at your suggestion: the reader sees what is ticked, and nothing is
-agreed until they paste it. Keep the box for their own words there too.
+answer. Such a page is built like any other (base CSS, `build-page.py`); only its last section
+answers. Use one of these, never both:
+
+- **The choices stand alone**: take the `form`, `#fill`, `#out`, `#copy`, `#status` and the script from
+  `assets/form.html`, restyled to the page. The sticky bar isn't needed.
+- **The choices drive a picture or a total**: one set of controls, built by hand, that changes the
+  picture and the reply together. It starts at your suggestion, because the reader sees what is
+  ticked and nothing is agreed until they paste it. Give it a box for their own words and a copy
+  button that selects the text when copying is blocked.
 
 ## When the answers come back
 - The reader's own words win over the option they picked. If the two conflict, ask.

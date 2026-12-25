@@ -8,8 +8,8 @@
 :root[data-theme=light]{color-scheme:light}
 :root[data-theme=dark]{color-scheme:dark}
 body{margin:0;font-size:1rem;line-height:1.7}
-/* Chinese headings break after punctuation, not inside a word; a longer run still wraps. */
-h1,h2,h3,h4{line-height:1.3;text-wrap:balance;word-break:keep-all;overflow-wrap:anywhere}
+h1,h2,h3,h4{line-height:1.3;text-wrap:balance}
+.va-c{display:inline-block} /* a clause of a heading, marked by build-page.py: lines break between clauses first */
 em,i,cite{font-style:normal}
 :is(em,i):lang(en){font-style:italic}
 img,video,svg{max-width:100%;height:auto}

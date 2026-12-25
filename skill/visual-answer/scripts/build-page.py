@@ -7,6 +7,7 @@
 Usage: build-page.py PAGE.html [--artifact]
 
 1. Base CSS: fills <style id="va-base"></style> with assets/base.css.
+   Marks the clauses of Chinese headings, so a line breaks after punctuation where it can.
 2. Charts: draws each chart below as inline SVG, so the page needs no chart library.
 3. Diagrams: renders Mermaid to SVG (render-mermaid.py). --artifact skips this: the host does it.
 
@@ -41,6 +42,19 @@ SOURCE = re.compile(r'<script type="text/x-plot">.*?</script>', re.S)
 DRAWN = re.compile(r'\s*<!--va-chart-->.*?<!--/va-chart-->', re.S)
 SIZES = (("s", 375), ("m", 720), ("l", 1280))  # matches the breakpoints in base.css
 
+HEADING = re.compile(r"(<h([1-3])\b[^>]*>)([^<]*)(</h\2>)")
+CLAUSE = re.compile(r"[^，。：；！？、]*[，。：；！？、]+[」』）]*|[^，。：；！？、]+")
+
+
+def clauses(m):
+    """Wrap each clause of a plain-text Chinese heading; one with markup inside is left alone."""
+    text = m.group(3).strip()
+    parts = CLAUSE.findall(text)
+    if len(parts) < 2 or "".join(parts) != text or not re.search(r"[\u4e00-\u9fff]", m.group(3)):
+        return m.group()
+    return m.group(1) + "".join(f'<span class="va-c">{p}</span>' for p in parts) + m.group(4)
+
+
 DRAW = """
 ([i, size]) => {
   const fig = document.querySelectorAll('figure[data-chart]:has(script[type="text/x-plot"])')[i];
@@ -56,7 +70,7 @@ DRAW = """
     svg.setAttribute('aria-label', fig.dataset.chart);
   }
   // The same chart is in the page once per size, so ids must differ between the copies.
-  if (/"[^"]*NaN/.test(el.outerHTML)) { el.remove(); throw new Error('the drawing contains NaN; check the data and field names'); }
+  if (/ (?:d|[xyr]|[xy][12]|c[xy]|width|height|points|transform)="[^"]*NaN/.test(el.outerHTML)) { el.remove(); throw new Error('the drawing contains NaN; check the data and field names'); }
   const ids = [...el.querySelectorAll('[id]')].map(e => e.id);
   let out = el.outerHTML;
   el.remove();
@@ -126,7 +140,13 @@ def main():
     base = (HERE.parent / "assets/base.css").read_text(encoding="utf-8")
     text, n = BASE.subn(lambda m: f"{m.group(1)}\n{base}{m.group(2)}", text, count=1)
     if n:
+        # Headings inside scripts and comments are not page text.
+        chunks = re.split(r"(<script\b.*?</script>|<!--.*?-->)", text, flags=re.S)
+        text = "".join(c if i % 2 else HEADING.sub(clauses, c) for i, c in enumerate(chunks))
         path.write_text(text, encoding="utf-8")
+    marked = text.count('class="va-c"')
+    if marked:
+        print("headings: clauses are wrapped in <span class=\"va-c\">; when you edit one, match that markup")
     print("base CSS: added" if n else 'base CSS: MISSING, put <style id="va-base"></style> before your own <style>')
     bad = charts(path)
     if not args.artifact:

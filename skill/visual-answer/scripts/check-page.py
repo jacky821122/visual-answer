@@ -30,7 +30,7 @@ from urllib.parse import urlparse
 from pw_browser import Unavailable, cache_home, chromium
 
 VIEWPORTS = {"desktop": (1280, 900), "phone": (375, 800)}
-LOOK = {"desktop": 5200, "phone": 5200}  # how far down the pictures go
+LOOK = {"desktop": 8000, "phone": 8500}  # how far down the pictures go
 SCRIPT_HOSTS = {"cdn.jsdelivr.net", "cdnjs.cloudflare.com"}
 FONT_HOSTS = {"fonts.googleapis.com", "fonts.gstatic.com"}
 
@@ -82,19 +82,38 @@ PROBE = """
       const c = parse(getComputedStyle(e).backgroundColor); if (c[3] > 0.5) return c; }
     return [255, 255, 255]; };
   const low = [];
+  // What is really painted behind a text: a sibling bar or an SVG shape is not an ancestor.
+  const behind = el => {
+    el.scrollIntoView({ block: 'center', inline: 'center' });
+    const r = el.getBoundingClientRect();
+    const stack = document.elementsFromPoint(r.left + r.width / 2, r.top + r.height / 2);
+    const at = stack.indexOf(el);
+    if (at < 0) return null;
+    for (const e of stack.slice(at + 1)) {
+      const st = getComputedStyle(e), svg = e instanceof SVGElement && e.tagName !== 'svg';
+      if (svg && /^(text|tspan|g)$/.test(e.tagName)) continue;
+      if ((svg ? st.fill : '').startsWith('url') || st.backgroundImage !== 'none') return null;  // gradient or picture: judge by eye
+      const c = svg ? (st.fill === 'none' ? [0, 0, 0, 0] : rgba(st.fill)) : rgba(st.backgroundColor);
+      if (c[3] * (svg ? st.fillOpacity * st.opacity : 1) > 0.5) return c;
+    }
+    return bgOf(document.body);
+  };
+  const ratio = (x, y) => { const [a, b] = [lum(x), lum(y)]; return (Math.max(a, b) + 0.05) / (Math.min(a, b) + 0.05); };
   let checked = 0;
   for (const el of document.body.querySelectorAll('*')) {
-    if (checked >= 400) break;
+    if (checked >= 500) break;
     const own = [...el.childNodes].some(n => n.nodeType === 3 && n.textContent.trim());
-    if (!own || el.closest('.mermaid, svg')) continue;
-    const st = getComputedStyle(el);
+    if (!own || el.closest('.mermaid, .va-diagram, script, style')) continue;
+    const st = getComputedStyle(el), svg = !!el.closest('svg');
     if (st.visibility === 'hidden' || st.display === 'none' || el.getClientRects().length === 0) continue;
     checked++;
-    const a = lum(parse(st.color)), b = lum(bgOf(el));
-    const ratio = (Math.max(a, b) + 0.05) / (Math.min(a, b) + 0.05);
+    const ink = parse(svg ? st.fill : st.color);
     const large = parseFloat(st.fontSize) >= 24 || (parseFloat(st.fontSize) >= 18.66 && +st.fontWeight >= 700);
-    if (ratio < (large ? 3 : 4.5)) low.push(`${el.tagName.toLowerCase()} "${el.textContent.trim().slice(0, 30)}" ${ratio.toFixed(2)}:1`);
+    let got = svg ? 0 : ratio(ink, bgOf(el));
+    if (got < (large ? 3 : 4.5)) { const c = behind(el); if (!c) continue; got = ratio(ink, c); }
+    if (got < (large ? 3 : 4.5)) low.push(`${el.tagName.toLowerCase()} "${el.textContent.trim().slice(0, 30)}" ${got.toFixed(2)}:1`);
   }
+  scrollTo(0, 0);
   const shown = el => el.getClientRects().length > 0 && getComputedStyle(el).visibility !== 'hidden';
   const own = el => [...el.childNodes].some(n => n.nodeType === 3 && n.textContent.trim());
   const name = el => `"${el.textContent.trim().replace(/\\s+/g, ' ').slice(0, 24)}"`;
@@ -206,8 +225,9 @@ def main():
 
         for name, (tall, png) in parts.items():
             # Columns side by side stay readable where one long strip would be shrunk to nothing.
-            w, col = (640, 1300) if name == "desktop" else (375, 1300)
+            w = 760 if name == "desktop" else 375
             tall = tall * w / VIEWPORTS[name][0]
+            col = 1300 if tall <= 5200 else 1700
             src = f"data:image/png;base64,{base64.b64encode(png).decode()}"
             count = max(1, -(-int(tall) // col))
             cols = "".join(f'<div style="width:{w}px;height:{min(col, int(tall))}px;background:url({src}) 0 -{i * col}px/{w}px auto no-repeat"></div>'
