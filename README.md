@@ -6,9 +6,10 @@ Artifact when that tool is available, and otherwise writes a self-contained HTML
 (default `~/visual-answer-pages/`, configurable in the reader profile), so it also works
 without claude.ai.
 
-It is a content layer: it decides page type, structure and which components (prose, Mermaid
-diagram, table, chart, callout) earn their place. Base visual design comes from the Artifact
-quickstart guidance, or from `references/standalone.md` for HTML files.
+It decides what the reader gets: the material, the reader, the order, honesty. How it looks is left
+to the current design guidance (the Artifact guide, or the `frontend-design` skill, with a short
+fallback in `skill/visual-answer/references/standalone.md`). Scripts handle what is the same on every page: theme states,
+Chinese typesetting, static charts, technical checks.
 
 ## Install
 
@@ -29,15 +30,18 @@ template `reader.md`). To create it by hand instead:
 cp ~/visual-answer/skill/visual-answer/references/reader{,.local}.md
 ```
 
-Use: `/visual-answer <topic>` or ask "做成頁面 / 畫圖說明 / recap 成頁面".
+Use: `/visual-answer` alone turns the last reply into a page; `/visual-answer <topic>`, or ask "做成頁面 / 畫圖說明 / recap 成頁面".
 
 ## Layout
 
-- `skill/visual-answer/SKILL.md` — workflow, layouts, component rules, writing & honesty rules
-- `skill/visual-answer/references/` — page types: explain, recap, diagnose, compare, report, form;
+In `skill/visual-answer/`:
+
+- `SKILL.md` — workflow, writing & honesty rules
+- `references/` — `content.md` (what each kind of content must answer); `form.md` (fill-in pages);
   `reader.md` (reader-profile template; your own copy lives in `reader.local.md`);
-  `setup.md` (profile bootstrap); `standalone.md` (HTML-file delivery and design baseline)
-- `skill/visual-answer/assets/form.html` — working fill-in page the form type starts from
+  `setup.md` (profile bootstrap); `standalone.md` (HTML-file delivery and design fallback)
+- `assets/` — `base.css` (correctness only, no look); `form.html` (working fill-in page)
+- `scripts/` — `build-page.py` (base CSS, charts and diagrams to SVG), `check-page.py`
 
 Acceptance testing used blind re-creations of real pages; those cases contain private data and
 are not published.
@@ -45,6 +49,8 @@ are not published.
 ## Credits
 
 Ideas adapted (no code copied) from
+[unslop](https://github.com/heydamir/unslop) by Damir Sokolovsky (CC BY 4.0),
+[impeccable](https://github.com/pbakaus/impeccable) (Apache-2.0),
 [answer-me-with-html](https://github.com/QingYunA/answer-me-with-html) (MIT),
 [visual-explainer](https://github.com/nicobailon/visual-explainer),
 [html-artifacts](https://github.com/dogum/html-artifacts) and
