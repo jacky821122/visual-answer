@@ -6,10 +6,10 @@ Artifact when that tool is available, and otherwise writes a self-contained HTML
 (default `~/visual-answer-pages/`, configurable in the reader profile), so it also works
 without claude.ai.
 
-It decides what the reader gets: the material, the reader, the order, honesty. How it looks is left
-to the current Artifact design guidance, or to `skill/visual-answer/references/design.md` where that isn't available, so
-the skill works in any agent. Scripts handle what is the same on every page: theme states,
-Chinese typesetting, static charts, technical checks.
+It works in three steps: write the text so the reasoning holds, give every passage a form that shows
+what it does (rule, warning, step, comparison, item), then apply one of two themes. The look ships with
+the skill and needs no other tool, so it works in any agent. Scripts handle what is the same on every
+page: themes, the light/dark button, Chinese typesetting, code blocks, static charts, checks.
 
 ## Install
 
@@ -39,9 +39,9 @@ In `skill/visual-answer/`:
 - `SKILL.md` — workflow, writing & honesty rules
 - `references/` — `content.md` (what each kind of content must answer); `form.md` (fill-in pages);
   `reader.md` (reader-profile template; your own copy lives in `reader.local.md`);
-  `setup.md` (profile bootstrap); `standalone.md` (HTML-file delivery);
-  `design.md` and `frontend-design/` (design guidance for agents without the Artifact tools)
-- `assets/` — `base.css` (correctness only, no look); `form.html` (working fill-in page)
+  `setup.md` (profile bootstrap); `standalone.md` (HTML-file delivery); `modules.md` (forms and themes)
+- `assets/` — `base.css` (correctness), `modules.css` (shape of the modules), `themes/` (one file per
+  look), `tail.html` (light/dark button, copy, word breaks); `form.html` (working fill-in page)
 - `scripts/` — `build-page.py` (base CSS, charts and diagrams to SVG), `check-page.py`
 
 Acceptance testing used blind re-creations of real pages; those cases contain private data and
@@ -56,10 +56,6 @@ Ideas adapted (no code copied) from
 [visual-explainer](https://github.com/nicobailon/visual-explainer),
 [html-artifacts](https://github.com/dogum/html-artifacts) and
 [archify](https://github.com/tt-a1i/archify).
-
-`skill/visual-answer/references/frontend-design/guide.md` is a copy of Anthropic's
-[frontend-design](https://github.com/anthropics/skills/tree/main/skills/frontend-design) skill,
-Apache License 2.0 (`LICENSE.txt` beside it).
 
 ## License
 
