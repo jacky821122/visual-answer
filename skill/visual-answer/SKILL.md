@@ -41,7 +41,7 @@ Request: `$ARGUMENTS`
 1. Read `${CLAUDE_SKILL_DIR}/references/reader.local.md` (the user's profile; if missing, follow
    `references/setup.md` first). Settle three things: what this reader wants to learn or decide,
    the so-what, and what they won't care about.
-2. If answering is the page's whole job, follow `references/form.md` instead of steps 3 and 4 here. Otherwise read
+2. If answering is the page's whole job, follow `references/form.md` instead of steps 3 to 5 here. Otherwise read
    `references/content.md` for what this kind of content must answer.
 3. **Write the whole text first**, to `text.md` in a temporary folder, as you would explain it to this
    reader in chat. Pick the points that serve the three things above, then write them out:
@@ -49,15 +49,16 @@ Request: `$ARGUMENTS`
      conclusions with the reasons left out reads as nonsense to someone who wasn't there.
    - Introduce a thing before using its name. Give the concrete case (「假設你只是想改其中一項」)
      beside the general rule.
-   - When a word or a mark carries the argument (「封掉」, a crossed-out cell, a score), say in one full
-     sentence what it states, about what, before the first use. Then take the case that looks wrong at
-     first sight and explain it: that is where a reader who guessed the meaning gets lost.
+   - A reader loses the thread where a word or a mark is used before it is defined, and where something
+     changes without a stated cause.
    - Section headings are the questions this reader would ask, or plain names. A clipped claim
      (「混進一條，整份改不動」) is not a heading.
-4. **Read it back as someone who hasn't seen the material.** For each section: what does it claim, why
-   is that so, what does the reader gain? Where you must supply a missing step yourself, write it
-   in. Where nothing is gained, cut. What you are unsure about goes in a closing 「可能有興趣」 fold,
-   or becomes a one-line question in the terminal reply.
+4. **Read it back.** For each section: what does it claim, why is that so, what does the reader gain?
+   Where nothing is gained, cut. What you are unsure about goes in a closing 「可能有興趣」 fold, or
+   becomes a one-line question in the terminal reply.
+5. **If the text explains something this reader doesn't know yet, run the reader test** in
+   `references/reader-test.md`: a fresh agent says it back from the text alone, and you rewrite what came
+   back wrong. You can't find these places yourself. It takes about two minutes.
 
 ## 3. A form for every passage
 
