@@ -39,7 +39,8 @@ In `skill/visual-answer/`:
 - `SKILL.md` — workflow, writing & honesty rules
 - `references/` — `content.md` (what each kind of content must answer); `form.md` (fill-in pages);
   `reader.md` (reader-profile template; your own copy lives in `reader.local.md`);
-  `setup.md` (profile bootstrap); `standalone.md` (HTML-file delivery); `modules.md` (forms and themes)
+  `setup.md` (profile bootstrap); `standalone.md` (HTML-file delivery); `modules.md` (forms and themes);
+  `reader-test.md` (a fresh agent says the text back)
 - `assets/` — `base.css` (correctness), `modules.css` (shape of the modules), `themes/` (one file per
   look), `tail.html` (light/dark button, copy, word breaks); `form.html` (working fill-in page)
 - `scripts/` — `build-page.py` (base CSS, charts and diagrams to SVG), `check-page.py`
