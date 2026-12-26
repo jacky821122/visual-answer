@@ -14,16 +14,17 @@ argument-hint: "[topic, or empty to turn the last reply into a page]"
 
 # visual-answer: answer with one page
 
-This skill decides **what the reader gets**: the material, the reader, the order, honesty. The
-current design guidance decides **how it looks**, and it gets full rein. Content chooses the form, so
-there is no house layout and no list of parts to include or avoid.
+Three steps, in this order: **the text**, then **a form for every passage**, then **a theme**. A later step
+never costs an earlier one: a form may shorten wording but keeps the reasoning, and a theme changes
+neither words nor modules. The reader should finish each passage having learned something.
 
 Request: `$ARGUMENTS`
 
 ## 1. What to work from
 
 - **A request**: gather the real material for it (files, output, data, this session).
-- **Nothing**: the material is your last substantive reply. Skip progress notes, status lines,
+- **Nothing, or a pointer to something already written** (「這內容」, a file): that text is the material. With
+  nothing, it is your last substantive reply. Skip progress notes, status lines,
   messages to other agents, and this skill's own delivery message. Words after the command narrow
   it (「只要第二段」). If there is no such reply, ask in one line what to turn into a page.
 
@@ -32,58 +33,63 @@ Request: `$ARGUMENTS`
   conclusion, number, caveat, source and open question, and keep what was a list or a table easy to
   scan. Add no new findings. A short gloss of a term, or arithmetic on the numbers given and
   marked as yours, is fine. If something was wrong, correct it, and say so
-  on the page and in the terminal.
+  on the page and in the terminal. Before you correct a figure, check that yours is about the same
+  thing; if the material can't settle it, keep the original and leave your doubt for the terminal.
 
 ## 2. What the reader gets
 
 1. Read `${CLAUDE_SKILL_DIR}/references/reader.local.md` (the user's profile; if missing, follow
    `references/setup.md` first). Settle three things: what this reader wants to learn or decide,
    the so-what, and what they won't care about.
-2. If answering is the page's whole job, follow `references/form.md`. Otherwise read
-   `references/content.md` for what this kind of content must answer. If the page ends by asking
-   the reader for a decision, even one, let them answer there and copy it back: see "A few
-   decisions at the end of a page" in `form.md`.
-3. Settle the points and their order, as a short list and not as finished prose, so the page can be
-   composed instead of poured into a column. Include only what serves the three things above. What
-   you are unsure about goes in a closing 「可能有興趣」 fold, or becomes a one-line question in the
-   terminal reply.
-4. Mark which points are easier to see, compare or try than to read: a mechanism, a condition that
-   can be switched off, a value that can move, options side by side, things to tick off. Do this for
-   the whole page, not only the top.
+2. If answering is the page's whole job, follow `references/form.md` instead of steps 3 and 4 here. Otherwise read
+   `references/content.md` for what this kind of content must answer.
+3. **Write the whole text first**, to `text.md` in a temporary folder, as you would explain it to this
+   reader in chat. Pick the points that serve the three things above, then write them out:
+   - Say why, and what follows from it. Each sentence should connect to the one before; a row of
+     conclusions with the reasons left out reads as nonsense to someone who wasn't there.
+   - Introduce a thing before using its name. Give the concrete case (「假設你只是想改其中一項」)
+     beside the general rule.
+   - Section headings are the questions this reader would ask, or plain names. A clipped claim
+     (「混進一條，整份改不動」) is not a heading.
+4. **Read it back as someone who hasn't seen the material.** For each section: what does it claim, why
+   is that so, what does the reader gain? Where you must supply a missing step yourself, write it
+   in. Where nothing is gained, cut. What you are unsure about goes in a closing 「可能有興趣」 fold,
+   or becomes a one-line question in the terminal reply.
 
-## 3. Look
+## 3. A form for every passage
 
-Read one source of design guidance and follow it fully, for composition, picture, type, colour and
-interaction. First that exists: the claude-artifacts `guide` tool (`pages` for the rules, `design` for
-the look; skip the short Design part inside `pages`); the Artifact tool's `quickstart` (`intent:
-"other"`); `references/design.md`, which ships with this skill. This skill adds only:
+Read `references/modules.md`: a kit of forms by what a passage does, pictures, things to operate, and
+the themes. Work through `text.md` in order and give each passage its form. Density means what
+the reader gets from a passage, not how much is on the screen: don't spread one thought over a
+large picture, and don't stack boxes with nothing in them.
 
-- The look comes from this subject. Ready-made looks in the guidance are a starting point to
-  adapt: unrelated topics shouldn't come out as the same page, and related ones may.
-- Interactive parts start in a state that already makes the point, so the page still works as a
-  still picture. Nothing important hides behind hover.
-- **A series** (repeat updates on one subject) keeps its look so pages can be compared. Copy the
-  earlier page's `<style>` only; write the text and data from scratch, and check that no old date
-  or number is left behind.
+The reader came to read. Controls, copy buttons and big pictures are there when they help with
+this content, not because the last page had them. Skip outside design guidance here; it asks for a
+striking first screen and headline claims, which cost these pages their text. For an Artifact, the
+hosting rules are in the `pages` topic of the claude-artifacts `guide` tool; ignore the design part it returns.
+
+**A series** (repeat updates on one subject) keeps its theme and forms so pages can be compared; write
+text and data from scratch, and check that no old date or number is left behind.
 
 ## 4. Build, check, look
 
-1. Write one HTML file. Put `<style id="va-base"></style>` before your own `<style>`; the build
-   fills it with resets, theme states and Chinese typesetting, and no look. Write colours as
-   `light-dark(…, …)` tokens on `:root`.
-2. Build charts and drawings by hand in HTML and SVG when the reader can change something or the
-   labels need care. For a plain statistical chart, `scripts/build-page.py` can draw Observable Plot
-   code as static SVG (its header has the format). Mermaid in `<pre class="mermaid">` suits
-   connections, ≤ ~15 nodes.
+1. Write one HTML file: `<html lang="zh-Hant" data-style="…">`, `<style id="va-base"></style>` before your own
+   `<style>`, then `<header><div class="w">` with `h1` and an opening paragraph, and `<main class="w">` with one
+   `<section>` per heading and a `<footer>` for sources. An Artifact also gets
+   `<meta name="claude:search" content="…">` after the title: two plain sentences on what the page is. The build adds the module and theme CSS, fonts, code
+   blocks and the light/dark button; your own CSS holds only what is special to this page.
+2. A plain statistical chart can be drawn by `scripts/build-page.py` from Observable Plot code as static
+   SVG (its header has the format). Mermaid in `<pre class="mermaid">` suits connections, ≤ ~15 nodes.
+   Anything the reader can change, or whose labels need care, is hand-written HTML and SVG.
 3. Run both, adding `--artifact` if it will be published as one:
    `uv run ${CLAUDE_SKILL_DIR}/scripts/build-page.py <file>`, then
    `uv run ${CLAUDE_SKILL_DIR}/scripts/check-page.py <file> --look <png in a temporary folder>`.
    Exit 2 means no usable browser, with the reason: replace charts with a table or hand-written
    SVG, skip the check, and tell the user why.
-4. **Look at the two pictures once** (desktop, phone). Is anything covered, cramped or oddly
-   empty? Is the first thing you see the point? Does the lower half carry the same care as the
-   top? Fix the listed issues and what you saw in one pass; look again only if that changed the
-   layout.
+4. **Look at every picture it lists** (desktop, phone). Is anything covered, cramped or oddly empty?
+   Can you tell rules, steps and warnings apart without reading? Compare with `text.md`: is a reason or
+   caveat gone? If something can be operated, operate each state once in a browser
+   (`scripts/pw_browser.py` has the launcher). Fix it all in one pass; look again only if that changed the layout.
 
 ## 5. Deliver
 
@@ -100,12 +106,13 @@ the look; skip the short Design part inside `pages`); the Artifact tool's `quick
 ## 6. Writing
 
 - Lead with what it means for the reader, end with what they should do or watch. No preamble, no
-  closing summary. Each fact once: text beside a chart interprets it.
+  closing summary. Each fact once: text beside a chart or in a
+  module adds to it.
 - Write for someone who has forgotten the background. Explain a name or term in a few words the
   first time it matters, or leave it out. Don't expose field names, scores or error codes unless
   the reader must type them or they are the question.
 - Judge, in the second person, in plain Taiwan Traditional Chinese (or the user's language).
-  Headings are as plain as the body. No 賦能、綜上所述、值得注意的是、進行優化.
+  No 賦能、綜上所述、值得注意的是、進行優化.
 - Leave out what the reader profile lists as unwanted, unless it is the very thing asked about.
 
 ## 7. Honesty

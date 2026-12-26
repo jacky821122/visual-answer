@@ -55,6 +55,9 @@ In the terminal reply, give the link and say to paste the copied answers back.
 
 ## A few decisions at the end of a page
 
+This is for answers an agent will act on. If the reader acts on their own (what to buy, where to go),
+give the recommendation and no form.
+
 A page that explains something and then asks 「要我做哪幾項？」 should not make the reader type the
 answer. Such a page is built like any other (base CSS, `build-page.py`); only its last section
 answers. Use one of these, never both:

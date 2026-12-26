@@ -2,6 +2,7 @@
 
 Questions, not sections. Skip the ones this reader doesn't need, and answer the rest in whatever
 order and form suits the material. A page can mix kinds.
+The questions check what the text covers; they don't replace writing it as connected prose.
 
 **Explaining how something works.** What is the one idea that makes the rest click? What
 constraint shapes it, and what follows from that? How does it show up in the reader's own setup?

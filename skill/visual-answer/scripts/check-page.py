@@ -12,8 +12,9 @@ not render, a dark theme that changes nothing, low-contrast text, and loads that
 break the standalone loading rules (allowed hosts, exact versions), and a fixed or sticky
 bar that covers text at the end of the page. Technical checks only: how the
 page looks is for you to judge from the pictures.
---look: write two small pictures for you to look at once, the page cut into columns: PNG is the
-desktop in light, and the same name ending in -phone is the phone in dark.
+--look: write small pictures for you to look at once, the page cut into columns: PNG is the
+desktop in light, and the same name ending in -phone is the phone in dark. A long page gets more
+pictures, ending in -2 and -3; the last line of the output lists them all.
 --artifact: the page is an Artifact source file; the host renders its Mermaid,
 so unrendered Mermaid and standalone loading rules are not reported.
 Exit 0 = clean, 1 = issues found, 2 = could not check; the reason is printed.
@@ -30,7 +31,7 @@ from urllib.parse import urlparse
 from pw_browser import Unavailable, cache_home, chromium
 
 VIEWPORTS = {"desktop": (1280, 900), "phone": (375, 800)}
-LOOK = {"desktop": 8000, "phone": 8500}  # how far down the pictures go
+LOOK = {"desktop": 8000, "phone": 8500}  # one picture holds this much; a longer page gets more pictures
 SCRIPT_HOSTS = {"cdn.jsdelivr.net", "cdnjs.cloudflare.com"}
 FONT_HOSTS = {"fonts.googleapis.com", "fonts.gstatic.com"}
 
@@ -47,6 +48,16 @@ def load_rule_problem(url):
     if not re.search(r"@\d+\.\d+\.\d+|/\d+\.\d+\.\d+/", u.path):
         return "no exact version"
     return None
+
+
+def hard_coded(text):
+    """Colours the page's own CSS and SVG write directly, not in a custom property."""
+    text = re.sub(r'<style id="va-base">.*?</style>|<!--va-tail-->.*?<!--/va-tail-->|<!--va-chart-->.*?<!--/va-chart-->', "", text, flags=re.S)
+    own = " ".join(re.findall(r"<style[^>]*>(.*?)</style>", text, re.S)) + ";" + ";".join(
+        f"x:{v}" for v in re.findall(r'\b(?:fill|stroke|stop-color)="([^"]*)"', text)) + ";" + ";".join(re.findall(r'\bstyle="([^"]*)"', text))
+    own = re.sub(r"/\*.*?\*/|--[\w-]+\s*:[^;}]*", "", own, flags=re.S)
+    return sorted(set(re.findall(r"(?<=[:\s,(])(?:#[0-9a-fA-F]{3,8}\b|(?:rgb|hsl|oklch|oklab)a?\([^)]*\))", own)))
+
 
 # Runs in the page: overflow offenders, Mermaid state, body colours, low-contrast text.
 PROBE = """
@@ -114,7 +125,7 @@ PROBE = """
     if (got < (large ? 3 : 4.5)) low.push(`${el.tagName.toLowerCase()} "${el.textContent.trim().slice(0, 30)}" ${got.toFixed(2)}:1`);
   }
   scrollTo(0, 0);
-  const shown = el => el.getClientRects().length > 0 && getComputedStyle(el).visibility !== 'hidden';
+  const shown = el => el.checkVisibility({ visibilityProperty: true, contentVisibilityAuto: false }) && el.getClientRects().length > 0 && !el.closest('details:not([open]) > :not(summary)');
   const own = el => [...el.childNodes].some(n => n.nodeType === 3 && n.textContent.trim());
   const name = el => `"${el.textContent.trim().replace(/\\s+/g, ' ').slice(0, 24)}"`;
   const all = [...document.body.querySelectorAll('*')].filter(shown);
@@ -170,11 +181,14 @@ def main():
     if shots:
         shots.mkdir(parents=True, exist_ok=True)
 
-    hints, parts = {}, {}
+    hints, parts, pictures = {}, {}, []
     look = {}
     if args.look:
         png = pathlib.Path(args.look)
         look = {"desktop": png, "phone": png.with_name(png.stem + "-phone.png")}
+    fixed = hard_coded(page_path.read_text(encoding="utf-8"))
+    if fixed:
+        hints["fixed"] = f"colours written outside a light-dark() token, which no theme can change: {', '.join(fixed[:6])}. Fine inside a picture that keeps its own colours; otherwise use var(--...)"
     found, colours = {}, {}  # message -> renders it appeared in
     with chromium(cache_home("visual-answer")) as browser:
         for scheme in ("light", "dark"):
@@ -202,8 +216,15 @@ def main():
                 if r["clash"]:
                     issues.append(f"{len(r['clash'])} overlapping chart labels, e.g. " + "; ".join(r["clash"][:3]))
                 if args.look and tag in ("desktop/light", "phone/dark"):
-                    tall = min(LOOK[name], page.evaluate("document.documentElement.scrollHeight"))
-                    parts[name] = (tall, page.screenshot(full_page=True, clip={"x": 0, "y": 0, "width": w, "height": tall}))
+                    tall = page.evaluate("document.documentElement.scrollHeight")
+                    # Fixed and sticky parts would be drawn across the middle of the long picture.
+                    page.add_style_tag(content="#va-theme{display:none!important}")
+                    page.evaluate("document.querySelectorAll('body *').forEach(e => { if (getComputedStyle(e).position === 'sticky') e.style.position = 'static' })")
+                    for n, top in enumerate(range(0, max(1, min(tall, 3 * LOOK[name])), LOOK[name])):
+                        part = min(LOOK[name], tall - top)
+                        parts[name, n] = (part, page.screenshot(full_page=True, clip={"x": 0, "y": top, "width": w, "height": part}))
+                    if tall > 3 * LOOK[name]:
+                        hints["cut"] = f"the pictures stop at {3 * LOOK[name]} of {tall}px ({name})"
                 if r["overflow"]:
                     issues.append(f"horizontal overflow from " + ", ".join(r["overflow"]))
                 bad = [s for s in r["mermaid"] if s != "ok"]
@@ -223,7 +244,7 @@ def main():
                     page.screenshot(path=str(shots / f"{name}-{scheme}.png"), full_page=True)
                 ctx.close()
 
-        for name, (tall, png) in parts.items():
+        for (name, n), (tall, png) in parts.items():
             # Columns side by side stay readable where one long strip would be shrunk to nothing.
             w = 760 if name == "desktop" else 375
             tall = tall * w / VIEWPORTS[name][0]
@@ -235,7 +256,9 @@ def main():
             sheet = browser.new_page(viewport={"width": count * (w + 10), "height": min(col, int(tall))})
             sheet.set_content(f'<body style="margin:0;display:flex;gap:10px;background:#777">{cols}')
             sheet.wait_for_timeout(150)
-            sheet.screenshot(path=look[name])
+            out = look[name] if n == 0 else look[name].with_name(f"{look[name].stem}-{n + 1}.png")
+            sheet.screenshot(path=out)
+            pictures.append(out)
             sheet.close()
 
     # The same issue usually repeats across renders; print it once with where it appeared.
@@ -251,7 +274,7 @@ def main():
         print("NOTE:")
         print("\n".join(f"- {h}" for h in hints.values()))
     if args.look:
-        print("look at: " + " and ".join(str(p) for p in look.values()))
+        print("look at: " + " ".join(str(p) for p in pictures))
     if shots:
         print(f"screenshots: {shots}")
     return 1 if issues else 0

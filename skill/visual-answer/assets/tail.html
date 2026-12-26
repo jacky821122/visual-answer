@@ -1,0 +1,15 @@
+<style>body::after{content:"";display:block;height:64px}#va-theme{position:fixed;right:14px;bottom:14px;z-index:99;width:44px;height:44px;margin:0;padding:0;border:1px solid #8a90a0;border-radius:50%;background:#fff;color:#1c2130;cursor:pointer;display:grid;place-items:center;box-shadow:0 2px 8px #0004}#va-theme[data-now=dark]{background:#1a1f2a;color:#fff}#va-theme::before{content:"";box-sizing:border-box;width:20px;height:20px;border:2px solid;border-radius:50%;background:linear-gradient(90deg,currentColor 50%,transparent 50%)}@media print{#va-theme,.code button{display:none}}</style>
+<button id="va-theme" type="button" aria-label="切換深色或淺色"></button>
+<script>{const root=document.documentElement,b=document.getElementById('va-theme'),sys=matchMedia('(prefers-color-scheme: dark)'),K='va-theme',rules=[];
+const walk=l=>{for(const r of l){if(r.media&&/prefers-color-scheme/.test(r.media.mediaText))rules.push([r,r.media.mediaText]);if(r.cssRules)walk(r.cssRules)}};
+for(const s of document.styleSheets){try{walk(s.cssRules)}catch{}}
+const now=()=>root.dataset.theme||(sys.matches?'dark':'light');
+const label=()=>{const m=now();b.dataset.now=m;b.title=m==='dark'?'切換成淺色':'切換成深色'};
+const set=m=>{root.dataset.theme=m;for(const [r,t] of rules)r.media.mediaText=t.replace(/\(\s*prefers-color-scheme\s*:\s*(dark|light)\s*\)/g,(_,x)=>x===m?'(min-width:0px)':'(max-width:0px)');label()};
+let saved;try{saved=localStorage.getItem(K)}catch{}
+if(saved==='dark'||saved==='light')set(saved);else label();
+sys.addEventListener('change',label);new MutationObserver(label).observe(root,{attributes:true,attributeFilter:['data-theme']});
+b.onclick=()=>{const m=now()==='dark'?'light':'dark';set(m);try{localStorage.setItem(K,m)}catch{}};
+// Chinese headings break between words, not inside one.
+if(window.Intl&&Intl.Segmenter){const g=new Intl.Segmenter('zh-Hant',{granularity:'word'});for(const h of document.querySelectorAll('h1,h2,h3')){if(!/[\u4e00-\u9fff]/.test(h.textContent))continue;const w=document.createTreeWalker(h,4),t=[];while(w.nextNode())t.push(w.currentNode);for(const n of t){if(n.parentElement.closest('code'))continue;const f=document.createDocumentFragment();let first=true,last='';for(const x of g.segment(n.data)){if(!first&&x.isWordLike&&!/[（「『《〈【(]$/.test(last))f.append(document.createElement('wbr'));f.append(x.segment);first=false;last=x.segment}n.replaceWith(f)}h.style.wordBreak='keep-all';h.style.overflowWrap='anywhere'}}
+document.querySelectorAll('.code').forEach(f=>{const c=f.querySelector('code'),p=f.querySelector('.cb-copy'),t=[...c.children].map(x=>x.textContent).join('\n');let k;p.onclick=async()=>{let m='已複製';try{await navigator.clipboard.writeText(t)}catch{const r=document.createRange();r.selectNodeContents(c);const s=getSelection();s.removeAllRanges();s.addRange(r);m='已選取'}p.textContent=m;clearTimeout(k);k=setTimeout(()=>p.textContent='複製',2000)}})}</script>

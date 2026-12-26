@@ -1,0 +1,15 @@
+/* 書卷: serif headings with a side bar, warm ground, white cards with a coloured top edge. Fonts: Noto+Sans+TC:wght@400;700 Noto+Serif+TC:wght@700;900 */
+@layer theme{
+:root{--bg:light-dark(#f7f6f2,#15171a);--s:light-dark(#fff,#1d2024);--ink:light-dark(#1f2328,#e6e7e9);--mu:light-dark(#5c636b,#a3aab2);--l:light-dark(#e0ddd4,#353a41);--p:light-dark(#efede7,#282c32);
+--a:light-dark(#0c6e60,#4cc9b3);--b:light-dark(#5344b8,#b0a4f7);--c:light-dark(#8a4a12,#eda66b);
+--no:light-dark(#b23522,#f58f7c);--nob:light-dark(#fbe9e5,#3a1f1a);--ok:light-dark(#286b2b,#7fcf83);--okb:light-dark(#e6f3e6,#1c3220);--w:light-dark(#805500,#e6b450);--wb:light-dark(#fbf1d9,#352a12)}
+h1,h2,.out>b,.card.pick>h3{font-family:"Noto Serif TC","Songti TC","PMingLiU",serif;font-weight:900}
+h1{font-size:clamp(27px,4vw,34px)}h2{font-size:23px;padding-left:12px;border-left:5px solid var(--k,var(--mu))}
+body>header{padding-top:clamp(32px,5vw,60px)}mark{background:none;color:inherit;font-weight:700}
+:is(.card,.item,.fig,.chain>li,.qa>*,.demo){background:var(--s);border:1px solid var(--l);border-radius:12px}.card:is(.a,.b,.c,.off){border-top:4px solid var(--k,var(--mu))}.card:is(.a,.b,.c)>h3{color:var(--k)}.card.off>h3{color:var(--mu)}.item.top-pick{border-color:var(--a);border-top-width:4px}
+.flow span{background:var(--kb,var(--p));color:var(--k,var(--ink));border-radius:99px}
+.chain>li::before{background:var(--kb,var(--p));color:var(--k,var(--ink));font-size:15px}
+.demo{border-top:4px solid var(--ink)}
+.call{border-radius:0 10px 10px 0;border-left:5px solid var(--k,var(--mu));background:var(--kb,var(--p))}
+.do{border-left:3px solid var(--ok);padding:2px 0 2px 14px}
+}

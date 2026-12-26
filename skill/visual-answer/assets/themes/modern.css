@@ -1,0 +1,17 @@
+/* 現代: sans type, a full-colour header, cards filled with their accent. Fonts: Noto+Sans+TC:wght@400;700;900 */
+@layer theme{
+:root{--bg:light-dark(#f6f7fb,#11141b);--s:light-dark(#fff,#1a1f2a);--ink:light-dark(#1c2130,#e4e7f0);--mu:light-dark(#5a6277,#a3abc0);--l:light-dark(#d9dde8,#333b4d);--p:light-dark(#eceff6,#262d3c);
+--a:light-dark(#0b5cad,#7dbbff);--b:light-dark(#7a2f94,#dda3f2);--c:light-dark(#0d6b63,#67cfc3);--head:light-dark(#1b2a63,#18224c);--on-head:#fff;
+--no:light-dark(#b3201d,#ff9d94);--nob:light-dark(#fde9e7,#3d1b1b);--ok:light-dark(#12693a,#80d8a5);--okb:light-dark(#e2f4e9,#143022);--w:light-dark(#805200,#f0c164);--wb:light-dark(#fdf1d6,#35290f)}
+h1,h2,.demo>h3,.out>b,.card.pick>h3{font-weight:900}
+body>header{background:var(--head);color:var(--on-head);padding-block:clamp(32px,5vw,60px)}body>header :is(b,strong,span):is(.a,.b,.c){color:color-mix(in oklab,var(--k) 38%,#fff)}
+@media(prefers-color-scheme:dark){:root:not([data-theme=light]) body>header :is(b,strong,span):is(.a,.b,.c){color:var(--k)}}:root[data-theme=dark] body>header :is(b,strong,span):is(.a,.b,.c){color:var(--k)}
+mark{color:inherit;background:linear-gradient(transparent 62%,light-dark(#ffe28a,#6b5312) 62%)}
+:is(.card,.item,.fig,.chain>li,.qa>*){background:var(--s);border:1px solid var(--l);border-radius:10px}.card:is(.a,.b,.c){background:var(--kb);border-color:transparent}.card:is(.a,.b,.c)>h3{color:var(--k);font-size:20px;font-weight:900}.card.pick:is(.a,.b,.c)>h3{font-size:24px}
+.card.off{border-style:dashed}.card.off>h3{color:var(--mu)}.item.top-pick{border:2px solid var(--a)}
+.flow span{background:var(--s);border:1.5px solid var(--k,var(--mu));border-radius:6px}
+.chain>li::before{background:var(--k,var(--ink));color:var(--bg)}
+.demo{background:var(--s);border:2px solid var(--ink);border-radius:10px}
+.call{border-radius:10px;background:var(--kb,var(--p))}.call.rule{background:light-dark(#a31d1b,#5a1c1a);color:#fff}.call.rule>h3{color:#fff;font-size:20px;font-weight:900}.call.rule code{color:var(--ink)}
+.do{background:var(--okb);border-radius:6px}
+}

@@ -6,7 +6,11 @@
 
 Usage: build-page.py PAGE.html [--artifact]
 
-1. Base CSS: fills <style id="va-base"></style> with assets/base.css.
+1. CSS: fills <style id="va-base"></style> with assets/base.css, the modules and one theme.
+   <html data-style="modern"> or "classic" picks the theme; "auto" takes the one not used last time
+   and writes its name there; "none" gives the base only, for a page with a look of its own.
+   Adds the fonts and, before </body>, the light/dark button and the copy script.
+   <pre class="code" data-label="Where to run it">...</pre> becomes a block with line numbers and a copy button.
    Marks the clauses of Chinese headings, so a line breaks after punctuation where it can.
 2. Charts: draws each chart below as inline SVG, so the page needs no chart library.
 3. Diagrams: renders Mermaid to SVG (render-mermaid.py). --artifact skips this: the host does it.
@@ -26,7 +30,9 @@ colours given as var(--name) follow the theme.
 Exit 0 = done, 1 = something failed, 2 = no browser; the reason is printed.
 """
 import argparse
+import html
 import importlib.util
+import os
 import pathlib
 import re
 import sys
@@ -53,6 +59,71 @@ def clauses(m):
     if len(parts) < 2 or "".join(parts) != text or not re.search(r"[\u4e00-\u9fff]", m.group(3)):
         return m.group()
     return m.group(1) + "".join(f'<span class="va-c">{p}</span>' for p in parts) + m.group(4)
+
+
+ROOT = re.compile(r"<html\b([^>]*)>")
+STYLE = re.compile(r'\s*data-style="([^"]*)"')
+TAIL = re.compile(r"<!--va-tail-->.*?<!--/va-tail-->\n?", re.S)
+FONTS = re.compile(r"<!--va-fonts-->.*?<!--/va-fonts-->\n?", re.S)
+CODE = re.compile(r'<pre class="code"([^>]*)>(.*?)</pre>', re.S)
+
+
+def pick_style(asked):
+    """The theme to use. auto alternates, remembered in a small file outside the skill."""
+    themes = sorted(p.stem for p in (HERE.parent / "assets/themes").glob("*.css"))
+    if asked in themes or asked == "none":
+        return asked
+    if asked not in ("", "auto"):
+        sys.exit(f'data-style="{asked}" is not one of: {", ".join(themes)}, auto, none')
+    memo = pathlib.Path(os.environ.get("XDG_STATE_HOME") or pathlib.Path.home() / ".local/state") / "visual-answer/last-style"
+    try:
+        last = memo.read_text().strip()
+    except OSError:
+        last = ""
+    style = themes[(themes.index(last) + 1) % len(themes)] if last in themes else themes[-1]
+    try:
+        memo.parent.mkdir(parents=True, exist_ok=True)
+        memo.write_text(style)
+    except OSError:
+        pass  # a read-only home only costs the rotation
+    return style
+
+
+def code_block(m):
+    label = re.search(r'data-label="([^"]*)"', m.group(1))
+    lines = html.unescape(re.sub(r"</?code[^>]*>", "", m.group(2))).strip("\n").split("\n")
+
+    def words(line):  # a word stays whole when a long line wraps
+        return "".join(f'<span class="cb-w">{html.escape(t)}</span>' if t.strip() else t for t in re.split(r"(\s+)", line)) or " "
+    rows = "".join(f'<span class="cb-l">{words(x)}</span>' for x in lines)
+    return (f'<figure class="code"><figcaption><span>{label.group(1) if label else ""}</span>'
+            f'<button type="button" class="cb-copy">複製</button></figcaption><pre><code>{rows}</code></pre></figure>')
+
+
+def dress(text):
+    """Theme, fonts, code blocks, light/dark button. Returns the page and the CSS for va-base."""
+    assets = HERE.parent / "assets"
+    css = (assets / "base.css").read_text(encoding="utf-8")
+    root = ROOT.search(text)
+    if not root:
+        return text, css, "no <html> tag"
+    had = STYLE.search(root.group(1))
+    style = pick_style(had.group(1) if had else "auto")
+    attrs = STYLE.sub("", root.group(1)) + f' data-style="{style}"'
+    text = text[:root.start()] + f"<html{attrs}>" + text[root.end():]
+    text = TAIL.sub("", FONTS.sub("", text))
+    if style != "none":
+        theme = (assets / f"themes/{style}.css").read_text(encoding="utf-8")
+        css = "@layer base,modules,theme;\n" + css + (assets / "modules.css").read_text(encoding="utf-8") + theme
+        text = CODE.sub(code_block, text)
+        fonts = re.findall(r"\S+:wght@[\d;]+", theme.split("*/")[0]) + ["JetBrains+Mono:wght@400;600"]
+        link = "&".join("family=" + f for f in fonts)
+        text = text.replace('<style id="va-base">', '<!--va-fonts--><link rel="preconnect" href="https://fonts.googleapis.com">'
+                            f'<link rel="stylesheet" href="https://fonts.googleapis.com/css2?{link}&display=swap"><!--/va-fonts-->\n<style id="va-base">', 1)
+        tail = "<!--va-tail-->" + (assets / "tail.html").read_text(encoding="utf-8") + "<!--/va-tail-->\n"
+        at = text.rfind("</body>")
+        text = text[:at] + tail + text[at:] if at >= 0 else text + "\n" + tail
+    return text, css, style
 
 
 DRAW = """
@@ -137,7 +208,7 @@ def main():
     args = ap.parse_args()
     path = pathlib.Path(args.page).resolve()
     text = path.read_text(encoding="utf-8")
-    base = (HERE.parent / "assets/base.css").read_text(encoding="utf-8")
+    text, base, style = dress(text)
     text, n = BASE.subn(lambda m: f"{m.group(1)}\n{base}{m.group(2)}", text, count=1)
     if n:
         # Headings inside scripts and comments are not page text.
@@ -147,7 +218,7 @@ def main():
     marked = text.count('class="va-c"')
     if marked:
         print("headings: clauses are wrapped in <span class=\"va-c\">; when you edit one, match that markup")
-    print("base CSS: added" if n else 'base CSS: MISSING, put <style id="va-base"></style> before your own <style>')
+    print(f"base CSS: added, style: {style}" if n else 'base CSS: MISSING, put <style id="va-base"></style> before your own <style>')
     bad = charts(path)
     if not args.artifact:
         spec = importlib.util.spec_from_file_location("render_mermaid", HERE / "render-mermaid.py")
