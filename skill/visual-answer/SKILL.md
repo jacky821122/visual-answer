@@ -49,6 +49,9 @@ Request: `$ARGUMENTS`
      conclusions with the reasons left out reads as nonsense to someone who wasn't there.
    - Introduce a thing before using its name. Give the concrete case (「假設你只是想改其中一項」)
      beside the general rule.
+   - When a word or a mark carries the argument (「封掉」, a crossed-out cell, a score), say in one full
+     sentence what it states, about what, before the first use. Then take the case that looks wrong at
+     first sight and explain it: that is where a reader who guessed the meaning gets lost.
    - Section headings are the questions this reader would ask, or plain names. A clipped claim
      (「混進一條，整份改不動」) is not a heading.
 4. **Read it back as someone who hasn't seen the material.** For each section: what does it claim, why
